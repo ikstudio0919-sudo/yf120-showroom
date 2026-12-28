@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YF120 引擎展示間</title>
+<meta name="description" content="可啟動的 YF120-GE-100N 引擎 3D 互動展示間,四級 LOD。愛好者製作的非官方模型。"><meta property="og:title" content="YF120 引擎展示間"><meta property="og:image" content="https://ikstudio0919-sudo.github.io/yf120-showroom/thumb.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="claude:search" content="Interactive 3D showroom of the YF120-GE-100N variable-cycle jet engine, in Traditional Chinese. Start the engine, move the throttle up to afterburner, open the cases, swing the inlet cover, work every valve and flap, cut it open, explode it, tap parts for notes and switch between four levels of detail. A dark exhibition hall with a glossy floor and an exhaust tunnel. Also: jet engine simulator, turbofan viewer.">
+<style>
+:root{color-scheme:dark;--bg:#101113;--pan:#17191ce8;--line:#ffffff1f;--ink:#f1efea;--dim:#a9aaa9;--hot:#ff7a1f;--cool:#a9ccff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;outline:none;cursor:grab}canvas#c:active{cursor:grabbing}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;border:1px solid var(--line);background:#ffffff0f;border-radius:8px;padding:6px 12px;cursor:pointer}
+button:hover{background:#ffffff1f}button[aria-pressed=true]{background:var(--ink);color:#141414;border-color:var(--ink)}
+#lays button[aria-pressed=true],.m[aria-pressed=true]{background:#ffffff24;color:var(--ink);border-color:#ffffff40}#lays button[aria-pressed=false]{color:var(--dim);background:none;border-style:dashed}
+button:focus-visible,input:focus-visible,canvas:focus-visible{outline:2px solid var(--cool);outline-offset:2px}
+body::after{content:'';position:fixed;left:0;top:0;width:380px;height:340px;background:radial-gradient(ellipse at 0 0,#0b0c0ee0 25%,#0b0c0e90 55%,#0b0c0e00 72%);pointer-events:none}header,#gauge,#pan,#card,#say,#load{z-index:2}
+header{position:fixed;left:20px;top:16px;pointer-events:none;text-shadow:0 1px 8px #000a}
+h1{margin:0;font-size:clamp(20px,2.4vw,32px);line-height:1.1;font-weight:700}
+header p{margin:4px 0 0;color:var(--ink)}
+#gauge{position:fixed;left:20px;top:92px;width:210px;display:grid;gap:7px;pointer-events:none;font-variant-numeric:tabular-nums;text-shadow:0 1px 6px #000}
+#gauge div{display:grid;grid-template-columns:1fr auto;font-size:14px}#gauge i{grid-column:1/3;height:3px;background:#ffffff26;border-radius:2px;overflow:hidden}#gauge b{display:block;height:100%;background:var(--ink);transform-origin:0 0}#gauge .f b{background:var(--hot)}
+#pan{position:fixed;right:14px;top:14px;bottom:14px;width:330px;background:var(--pan);border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;overflow:hidden}
+nav{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line)}nav button{border:0;border-radius:0;background:none;padding:6px 2px;color:var(--dim)}nav button[aria-selected=true]{color:var(--ink);box-shadow:inset 0 -3px var(--hot)}
+.tab{overflow-y:auto;padding:14px;display:none;gap:14px;align-content:start;flex:1}.tab.on{display:grid}
+.tab h2{font-size:15px;margin:0 0 8px}.g{display:grid;gap:8px;grid-template-columns:1fr 1fr}.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.w{grid-column:1/-1}
+#start{min-height:56px;font-size:18px;font-weight:700;background:var(--hot);border-color:var(--hot);color:#160900}#start.on{background:#e9e6e0;border-color:#e9e6e0}
+.sl{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 8px}.sl output{color:var(--dim);font-variant-numeric:tabular-nums;font-size:14px}.sl input{grid-column:1/3;width:100%;height:32px;accent-color:var(--hot);margin:0}
+.sl .m{min-height:32px;padding:2px 8px;font-size:13px}.sl.mech{grid-template-columns:1fr auto auto}.sl.mech input{grid-column:1/4}
+.note{color:var(--dim);font-size:14px;margin:0}
+#card{position:fixed;left:20px;bottom:18px;width:min(360px,calc(100vw - 390px));background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:none}#card.on{display:block}#card h2{margin:0;font-size:18px;padding-right:40px}#card p{margin:6px 0 10px;font-size:14px}#card .ev{color:var(--cool);margin-bottom:0}#card .x{position:absolute;right:6px;top:6px;border:0;background:none;width:44px;font-size:20px;line-height:1}
+#lab{position:fixed;inset:0;pointer-events:none;overflow:hidden}#lab span{position:absolute;left:0;top:0;font-size:13px;line-height:1.3;white-space:nowrap;background:#111317cc;padding:2px 7px;border-radius:5px;border-left:2px solid var(--cool)}
+#say{position:fixed;left:50%;top:22px;transform:translateX(calc(-50% - 170px));background:#111317d9;border-radius:9px;padding:8px 16px;pointer-events:none;opacity:0;transition:opacity .3s;max-width:min(520px,80vw);text-align:center}#say.on{opacity:1}
+#load{position:fixed;inset:0;background:var(--bg);display:grid;place-content:center;gap:12px;text-align:center;transition:opacity .5s;padding:20px}#load.off{opacity:0;pointer-events:none}#load strong{font-size:clamp(28px,6vw,48px);line-height:1.1}progress{width:min(320px,80vw);height:6px;accent-color:var(--hot);justify-self:center}
+#fold{display:none}
+@media(max-width:760px){#pan{left:0;right:0;bottom:0;top:auto;width:auto;height:44vh;border-radius:14px 14px 0 0;border-width:1px 0 0}#pan.min{height:45px}nav{grid-template-columns:repeat(4,1fr) 44px}#fold{display:block}header{left:14px;top:10px}header p{display:none}#gauge{left:14px;top:44px;width:150px;gap:4px}body::after{width:240px;height:260px}#card{left:10px;right:10px;width:auto;bottom:calc(44vh + 8px)}#pan.min~#card{bottom:54px}#say{transform:translateX(-50%);top:auto;bottom:calc(44vh + 14px);width:max-content}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="YF120 引擎 3D 展示。拖曳旋轉,滾輪縮放,點零件看說明"></canvas>
+<div id="lab"></div>
+<header><h1>YF120-GE-100N</h1><p>可變循環後燃渦輪扇引擎</p></header>
+<div id="gauge"></div>
+<section id="pan" aria-label="操作面板">
+<nav role="tablist" id="tabs"></nav>
+<div class="tab" id="t-run">
+  <button id="start">啟動引擎</button>
+  <div><h2>油門</h2><div class="g g4" id="stages"></div></div>
+  <button id="auto">自動試車(60 秒)</button>
+  <div class="g"><button id="snd">聲音</button><button id="flow">氣流路徑</button></div>
+  <p class="note" id="phase"></p>
+  <p class="note">轉速與溫度為示意百分比,不是實測數據。本頁為愛好者製作的非官方模型,與通用電氣(GE)無關。</p>
+</div>
+<div class="tab" id="t-mech">
+  <button id="sweep">所有機構往復動作</button>
+  <div class="g"><button id="open">打開全部機匣</button><button id="cover">打開進氣口蓋</button></div>
+  <div><h2>單獨開啟</h2><div class="g" id="opens"></div></div>
+  <div><h2>可動機構</h2><div id="mechs"></div><button id="free">全部交回自動控制</button></div>
+</div>
+<div class="tab" id="t-view">
+  <div><h2>視角</h2><div class="g g3" id="cams"></div></div>
+  <label class="sl" for="ex">分解圖<output id="exo">0%</output><input id="ex" type="range" min="0" max="100" value="0"></label>
+  <div class="g"><button id="cut">剖面</button><button id="names">零件名稱</button><button id="orbit">自動環繞</button><button id="dim">調暗燈光</button></div>
+  <div><h2>顯示分類</h2><div class="g" id="lays"></div></div>
+  <button id="all">恢復全部顯示</button>
+</div>
+<div class="tab" id="t-lod">
+  <div><h2>模型等級</h2><div class="g g4" id="lods"></div></div>
+  <button id="autolod">依距離自動切換</button>
+  <div id="bars"></div>
+  <div class="g"><button id="wire">顯示網格線</button><button id="same">同距離比較</button></div>
+  <p class="note" id="fps"></p>
+  <p class="note">LOD0 為完整細節,LOD3 為最精簡。自動模式會隨鏡頭拉遠換成較低等級;地板倒影與陰影固定使用 LOD2。</p>
+</div>
+</section>
+<aside id="card" aria-live="polite"><button class="x" id="cx" aria-label="關閉說明">×</button><h2 id="cn"></h2><p class="ev" id="ce"></p><p id="ct"></p><div class="g g3"><button id="copen">打開</button><button id="chide">隱藏</button><button id="csolo">單獨看</button></div></aside>
+<div id="say" role="status"></div>
+<div id="load"><strong>YF120-GE-100N</strong><progress id="bar" max="1" value="0"></progress><span id="lt">正在載入模型</span></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="fx.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
